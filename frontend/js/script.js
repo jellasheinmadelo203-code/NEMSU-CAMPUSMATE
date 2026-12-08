@@ -6,6 +6,38 @@ document.addEventListener("DOMContentLoaded", function () {
     console.log("NEMSU CAMPUSMATE is ready!");
 
     // =====================================
+    // HELPER: FORMAT ERROR MESSAGES
+    // =====================================
+
+    function getErrorMessage(data, fallback) {
+
+        if (!data || data.detail === undefined) {
+            return fallback;
+        }
+
+        if (typeof data.detail === "string") {
+            return data.detail;
+        }
+
+        if (Array.isArray(data.detail)) {
+            return data.detail
+                .map(error => {
+                    return typeof error === "object"
+                        ? error.msg || JSON.stringify(error)
+                        : String(error);
+                })
+                .join(", ");
+        }
+
+        if (typeof data.detail === "object") {
+            return data.detail.msg || JSON.stringify(data.detail);
+        }
+
+        return fallback;
+    }
+
+
+    // =====================================
     // 1. MOBILE NAVIGATION
     // =====================================
 
@@ -13,14 +45,17 @@ document.addEventListener("DOMContentLoaded", function () {
     const navLinks = document.querySelector(".nav-links");
 
     if (menuToggle && navLinks) {
+
         menuToggle.addEventListener("click", function () {
             navLinks.classList.toggle("active");
         });
 
         navLinks.querySelectorAll("a").forEach(link => {
+
             link.addEventListener("click", function () {
                 navLinks.classList.remove("active");
             });
+
         });
     }
 
@@ -30,6 +65,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // =====================================
 
     document.querySelectorAll('a[href^="#"]').forEach(link => {
+
         link.addEventListener("click", function (event) {
 
             const target = document.querySelector(
@@ -37,13 +73,17 @@ document.addEventListener("DOMContentLoaded", function () {
             );
 
             if (target) {
+
                 event.preventDefault();
 
                 target.scrollIntoView({
                     behavior: "smooth"
                 });
+
             }
+
         });
+
     });
 
 
@@ -54,12 +94,16 @@ document.addEventListener("DOMContentLoaded", function () {
     const navbar = document.querySelector(".navbar");
 
     window.addEventListener("scroll", function () {
+
         if (navbar) {
+
             navbar.classList.toggle(
                 "scrolled",
                 window.scrollY > 50
             );
+
         }
+
     });
 
 
@@ -78,8 +122,10 @@ document.addEventListener("DOMContentLoaded", function () {
             entries.forEach(entry => {
 
                 if (entry.isIntersecting) {
+
                     entry.target.classList.add("show");
                     observer.unobserve(entry.target);
+
                 }
 
             });
@@ -87,9 +133,12 @@ document.addEventListener("DOMContentLoaded", function () {
         }, { threshold: 0.15 });
 
         animatedElements.forEach(element => {
+
             element.classList.add("reveal");
             observer.observe(element);
+
         });
+
     }
 
 
@@ -100,7 +149,9 @@ document.addEventListener("DOMContentLoaded", function () {
     const yearElement = document.querySelector("#current-year");
 
     if (yearElement) {
+
         yearElement.textContent = new Date().getFullYear();
+
     }
 
 
@@ -116,8 +167,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (!announcementList) return;
 
-        announcementList.innerHTML =
-            "<p>Loading campus announcements...</p>";
+        announcementList.textContent =
+            "Loading campus announcements...";
 
         try {
 
@@ -133,7 +184,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             announcementList.replaceChildren();
 
-            if (announcements.length === 0) {
+            if (!Array.isArray(announcements) || announcements.length === 0) {
 
                 announcementList.textContent =
                     "There are currently no campus announcements.";
@@ -153,10 +204,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 content.textContent = announcement.content;
 
                 const date = document.createElement("small");
-                date.textContent =
-                    announcement.created_at
-                        ? "Posted: " + announcement.created_at
-                        : "";
+
+                date.textContent = announcement.created_at
+                    ? "Posted: " + announcement.created_at
+                    : "";
 
                 card.appendChild(title);
                 card.appendChild(content);
@@ -174,21 +225,21 @@ document.addEventListener("DOMContentLoaded", function () {
             console.error("Announcement Error:", error);
 
         }
+
     }
 
-    // Automatically load announcements when the page opens.
     loadAnnouncements();
 
 
     // =====================================
-    // 7. SUBMIT STUDENT CONCERN
+    // 7. SUBMIT STUDENT CONCERN WITH AI
     // =====================================
 
     const concernForm = document.querySelector("#concern-form");
     const concernMessage = document.querySelector("#concern-message");
     const submitButton = document.querySelector("#concern-submit-button");
 
-    if (concernForm) {
+    if (concernForm && concernMessage && submitButton) {
 
         concernForm.addEventListener("submit", async function (event) {
 
@@ -196,15 +247,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const studentName = document.querySelector(
                 "#student-name"
-            ).value.trim();
+            )?.value.trim();
 
             const studentEmail = document.querySelector(
                 "#student-email"
-            ).value.trim();
+            )?.value.trim();
 
             const concern = document.querySelector(
                 "#student-concern"
-            ).value.trim();
+            )?.value.trim();
 
             if (!studentName || !studentEmail || !concern) {
 
@@ -215,7 +266,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
             submitButton.disabled = true;
-            submitButton.textContent = "Submitting...";
+            submitButton.textContent = "Analyzing and submitting...";
 
             concernMessage.textContent = "";
 
@@ -241,13 +292,58 @@ document.addEventListener("DOMContentLoaded", function () {
                 const data = await response.json();
 
                 if (!response.ok) {
+
                     throw new Error(
-                        data.detail || "Unable to submit your concern."
+                        getErrorMessage(
+                            data,
+                            "Unable to submit your concern."
+                        )
                     );
+
                 }
 
-                concernMessage.textContent =
-                    `Success! Your ticket number is ${data.ticket_id}. Status: ${data.status}. Please save your ticket number.`;
+                // DISPLAY SUCCESS AND AI RESULTS
+
+                concernMessage.replaceChildren();
+
+                const successHeading = document.createElement("h3");
+                successHeading.textContent =
+                    "Your concern was submitted successfully!";
+
+                const ticketNumber = document.createElement("p");
+                ticketNumber.textContent =
+                    `Ticket Number: ${data.ticket_id}`;
+
+                const status = document.createElement("p");
+                status.textContent =
+                    `Status: ${data.status}`;
+
+                const category = document.createElement("p");
+                category.textContent =
+                    `AI Category: ${data.category || "Not available"}`;
+
+                const office = document.createElement("p");
+                office.textContent =
+                    `Assigned Office: ${data.office || "Not available"}`;
+
+                const summary = document.createElement("p");
+                summary.textContent =
+                    `AI Summary: ${data.summary || "Not available"}`;
+
+                const aiStatus = document.createElement("p");
+
+                aiStatus.textContent =
+                    data.ai_status === "Success"
+                        ? "AI Analysis: Completed successfully"
+                        : "AI Analysis: Submitted using fallback information";
+
+                concernMessage.appendChild(successHeading);
+                concernMessage.appendChild(ticketNumber);
+                concernMessage.appendChild(status);
+                concernMessage.appendChild(category);
+                concernMessage.appendChild(office);
+                concernMessage.appendChild(summary);
+                concernMessage.appendChild(aiStatus);
 
                 concernForm.reset();
 
@@ -257,7 +353,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     error.message ||
                     "Unable to connect to the server.";
 
-                console.error(error);
+                console.error("Ticket Submission Error:", error);
 
             } finally {
 
@@ -267,6 +363,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
         });
+
     }
 
 
@@ -278,7 +375,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const trackingResult = document.querySelector("#tracking-result");
     const trackingButton = document.querySelector("#tracking-button");
 
-    if (trackingForm) {
+    if (trackingForm && trackingResult && trackingButton) {
 
         trackingForm.addEventListener("submit", async function (event) {
 
@@ -286,11 +383,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const ticketId = document.querySelector(
                 "#ticket-id"
-            ).value.trim();
+            )?.value.trim();
 
             const email = document.querySelector(
                 "#tracking-email"
-            ).value.trim();
+            )?.value.trim();
 
             trackingResult.textContent = "";
 
@@ -314,12 +411,18 @@ document.addEventListener("DOMContentLoaded", function () {
                 const data = await response.json();
 
                 if (!response.ok) {
+
                     throw new Error(
-                        data.detail || "Ticket not found."
+                        getErrorMessage(data, "Ticket not found.")
                     );
+
                 }
 
                 const ticket = data.ticket;
+
+                if (!ticket) {
+                    throw new Error("Ticket information is unavailable.");
+                }
 
                 const resultCard = document.createElement("div");
                 resultCard.className = "ticket-result-card";
@@ -327,15 +430,18 @@ document.addEventListener("DOMContentLoaded", function () {
                 const heading = document.createElement("h3");
                 heading.textContent = "Ticket Details";
 
+                resultCard.appendChild(heading);
+
                 const details = [
                     `Ticket Number: ${ticket.id}`,
                     `Student Name: ${ticket.student_name}`,
                     `Concern: ${ticket.concern}`,
+                    `AI Category: ${ticket.category || "Not yet categorized"}`,
+                    `Assigned Office: ${ticket.office || "Not yet assigned"}`,
+                    `AI Summary: ${ticket.summary || "Not yet available"}`,
                     `Status: ${ticket.status}`,
                     `Submitted: ${ticket.created_at}`
                 ];
-
-                resultCard.appendChild(heading);
 
                 details.forEach(detail => {
 
@@ -351,9 +457,10 @@ document.addEventListener("DOMContentLoaded", function () {
             } catch (error) {
 
                 trackingResult.textContent =
-                    error.message || "Unable to track your concern.";
+                    error.message ||
+                    "Unable to track your concern.";
 
-                console.error(error);
+                console.error("Ticket Tracking Error:", error);
 
             } finally {
 
@@ -363,6 +470,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
         });
+
     }
 
 
@@ -370,39 +478,98 @@ document.addEventListener("DOMContentLoaded", function () {
     // 9. AI ASSISTANT PLACEHOLDER
     // =====================================
 
+    
+    // =====================================
+    // 9. AI CAMPUS ASSISTANT - GROQ AI
+    // =====================================
+
     const chatForm = document.querySelector("#chat-form");
     const chatMessages = document.querySelector("#chat-messages");
+    const chatInput = document.querySelector("#chat-input");
 
-    if (chatForm && chatMessages) {
+    if (chatForm && chatMessages && chatInput) {
 
-        chatForm.addEventListener("submit", function (event) {
+        chatForm.addEventListener("submit", async function (event) {
 
             event.preventDefault();
 
-            const chatInput = document.querySelector("#chat-input");
-            const message = chatInput.value.trim();
+            const question = chatInput.value.trim();
 
-            if (!message) return;
+            if (!question) return;
 
+            // DISPLAY STUDENT MESSAGE
             const userMessage = document.createElement("div");
             userMessage.className = "user-message";
-            userMessage.textContent = message;
+            userMessage.textContent = question;
 
             chatMessages.appendChild(userMessage);
 
+            chatInput.value = "";
+            chatInput.disabled = true;
+
+            // DISPLAY LOADING MESSAGE
             const botMessage = document.createElement("div");
             botMessage.className = "bot-message";
-
-            botMessage.textContent =
-                "Thank you for your question! The AI Campus Assistant is not connected yet. We will activate it in a later step.";
+            botMessage.textContent = "CAMPUSMATE AI is thinking...";
 
             chatMessages.appendChild(botMessage);
 
-            chatInput.value = "";
-
             chatMessages.scrollTop = chatMessages.scrollHeight;
 
+            try {
+
+                // SEND QUESTION TO FASTAPI BACKEND
+                const response = await fetch(
+                    `${API_URL}/chat`,
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            question: question
+                        })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        getErrorMessage(
+                            data,
+                            "Unable to get an AI response."
+                        )
+                    );
+
+                }
+
+                // DISPLAY AI ANSWER
+                botMessage.textContent =
+                    data.answer || "Sorry, I could not generate an answer.";
+
+            } catch (error) {
+
+                botMessage.textContent =
+                    error.message ||
+                    "Unable to connect to CAMPUSMATE AI. Please try again.";
+
+                console.error("Campus Assistant Error:", error);
+
+            } finally {
+
+                chatInput.disabled = false;
+                chatInput.focus();
+
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            }
+
         });
+
     }
 
-});
+ });

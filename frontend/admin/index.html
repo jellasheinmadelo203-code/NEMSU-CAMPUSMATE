@@ -1,0 +1,281 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="NEMSU CAMPUSMATE Admin Dashboard">
+
+    <title>Admin Dashboard | NEMSU CAMPUSMATE</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="admin.css">
+</head>
+
+<body>
+
+    <!-- ADMIN LOGIN -->
+    <main class="login-page" id="login-page">
+
+        <div class="login-card">
+            <div class="login-logo">N</div>
+
+            <h1>NEMSU <span>CAMPUSMATE</span></h1>
+            <p class="login-subtitle">Administrator Login</p>
+
+            <form id="admin-login-form">
+
+                <div class="form-group">
+                    <label for="admin-username">Username</label>
+                    <input
+                        type="text"
+                        id="admin-username"
+                        name="username"
+                        placeholder="Enter your username"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="admin-password">Password</label>
+                    <input
+                        type="password"
+                        id="admin-password"
+                        name="password"
+                        placeholder="Enter your password"
+                        required
+                    >
+                </div>
+
+                <button type="submit" id="login-button">
+                    Login →
+                </button>
+
+                <p id="login-message" role="status"></p>
+
+            </form>
+
+            <a href="../index.html" class="back-link">
+                ← Back to CampusMate
+            </a>
+        </div>
+
+    </main>
+
+
+    <!-- ADMIN DASHBOARD -->
+    <div class="dashboard-page" id="dashboard-page" hidden>
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="sidebar-brand">
+                <div class="sidebar-logo">N</div>
+                <div>
+                    <h2>NEMSU <span>CAMPUSMATE</span></h2>
+                    <small>ADMIN PANEL</small>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#dashboard" class="active">📊 Dashboard</a>
+                <a href="#tickets">📝 Student Concerns</a>
+                <a href="#announcements">📢 Announcements</a>
+            </nav>
+
+            <button type="button" id="logout-button" class="logout-button">
+                Logout →
+            </button>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="dashboard-content">
+
+            <header class="dashboard-header">
+                <div>
+                    <span class="section-label">ADMINISTRATION</span>
+                    <h1>Admin Dashboard</h1>
+                    <p>Manage student concerns and campus announcements.</p>
+                </div>
+
+                <div class="admin-profile">
+                    <span>👤</span>
+                    <div>
+                        <strong>Administrator</strong>
+                        <small>System Manager</small>
+                    </div>
+                </div>
+            </header>
+
+
+            <!-- DASHBOARD OVERVIEW -->
+            <section id="dashboard" class="admin-section">
+
+                <h2>Overview</h2>
+
+                <div class="stats-grid">
+
+                    <article class="stat-card">
+                        <span>📋</span>
+                        <p>Total Concerns</p>
+                        <h3 id="total-tickets">0</h3>
+                    </article>
+
+                    <article class="stat-card">
+                        <span>⏳</span>
+                        <p>Pending Concerns</p>
+                        <h3 id="pending-tickets">0</h3>
+                    </article>
+
+                    <article class="stat-card">
+                        <span>✅</span>
+                        <p>Resolved Concerns</p>
+                        <h3 id="resolved-tickets">0</h3>
+                    </article>
+
+                    <article class="stat-card">
+                        <span>📢</span>
+                        <p>Announcements</p>
+                        <h3 id="total-announcements">0</h3>
+                    </article>
+
+                </div>
+
+            </section>
+
+
+            <!-- STUDENT CONCERNS -->
+            <section id="tickets" class="admin-section">
+
+                <div class="section-header">
+                    <div>
+                        <span class="section-label">STUDENT REQUESTS</span>
+                        <h2>Student Concerns</h2>
+                    </div>
+
+                    <button type="button" id="refresh-tickets">
+                        Refresh
+                    </button>
+                </div>
+
+                <div class="table-container">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Ticket ID</th>
+                                <th>Student Name</th>
+                                <th>Email</th>
+                                <th>Concern</th>
+                                <th>Category</th>
+                                <th>Assigned Office</th>
+                                <th>AI Summary</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="ticket-table-body">
+                            <tr>
+                                <td colspan="9">No concerns loaded yet.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+
+                <p id="ticket-message" role="status"></p>
+
+            </section>
+
+
+            <!-- ANNOUNCEMENTS -->
+            <section id="announcements" class="admin-section">
+
+                <div class="section-header">
+                    <div>
+                        <span class="section-label">CAMPUS INFORMATION</span>
+                        <h2>Manage Announcements</h2>
+                    </div>
+
+                    <button type="button" id="refresh-announcements">
+                        Refresh
+                    </button>
+                </div>
+
+                <div class="announcement-form-card">
+
+                    <h3 id="announcement-form-title">Create Announcement</h3>
+
+                    <form id="announcement-form">
+
+                        <input
+                            type="hidden"
+                            id="announcement-id"
+                        >
+
+                        <div class="form-group">
+                            <label for="announcement-title">Announcement Title</label>
+                            <input
+                                type="text"
+                                id="announcement-title"
+                                placeholder="Enter announcement title"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="announcement-content">Announcement Details</label>
+                            <textarea
+                                id="announcement-content"
+                                rows="5"
+                                placeholder="Write your announcement here..."
+                                required
+                            ></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" id="save-announcement-button">
+                                Publish Announcement →
+                            </button>
+
+                            <button
+                                type="button"
+                                id="cancel-edit-button"
+                                hidden
+                            >
+                                Cancel Edit
+                            </button>
+                        </div>
+
+                    </form>
+
+                    <p id="announcement-message" role="status"></p>
+
+                </div>
+
+
+                <div class="announcement-management-list">
+                    <h3>Published Announcements</h3>
+
+                    <div id="admin-announcement-list">
+                        <p>No announcements loaded yet.</p>
+                    </div>
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <script src="admin.js"></script>
+
+</body>
+</html>

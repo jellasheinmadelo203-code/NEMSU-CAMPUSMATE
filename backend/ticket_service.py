@@ -2,8 +2,10 @@
 from backend.database import get_connection
 
 
-# CREATE: Submit a new concern
-def create_ticket(student_name, student_email, concern):
+# CREATE: Submit a new concern with AI results
+def create_ticket(student_name, student_email, concern,
+                  category=None, office=None, summary=None):
+
     connection = get_connection()
     cursor = connection.cursor()
 
@@ -11,10 +13,20 @@ def create_ticket(student_name, student_email, concern):
         INSERT INTO tickets (
             student_name,
             student_email,
-            concern
+            concern,
+            category,
+            office,
+            summary
         )
-        VALUES (?, ?, ?)
-    """, (student_name, student_email, concern))
+        VALUES (?, ?, ?, ?, ?, ?)
+    """, (
+        student_name,
+        student_email,
+        concern,
+        category,
+        office,
+        summary
+    ))
 
     ticket_id = cursor.lastrowid
 
